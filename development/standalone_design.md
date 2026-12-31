@@ -39,7 +39,7 @@ The standalone check reads only the repository, even when the large data are rea
 - **Why a launcher.** Today the commit is recorded when the folder is made, not when the code runs, and `git_status.txt` names changed files without their contents. The launcher also takes logging out of `cmd.sh`, where a bare `wait` can hang on the script's own `tee`.
 - **One launch per run.** A failed run is finished as failed, and a new run can use its outputs as declared inputs. A run killed before its exit status was written needs `finish_run.sh --interrupted`, and counts as failed.
 - **Promotion.** A file up to 50 MB goes to `results/` in the repository. For a larger one, the tool stops before changing anything. Rerun with `--external <file>` to keep it outside and add its row to `external_locations.tsv`, or cite a smaller summary table instead.
-- **Permissions.** Copies are made file by file and follow the umask, which fixes the subfolder and owner-only faults. Repository copies are not write-protected, because that would obstruct git; checksums protect them.
+- **Permissions.** Copies are made file by file and get the permissions of any new file in that folder (umask or default ACL), which fixes the subfolder and owner-only faults. Repository copies are not write-protected, because that would obstruct git; checksums protect them.
 - **Committing.** The tools never commit. They print the paths to add.
 
 ## File formats
