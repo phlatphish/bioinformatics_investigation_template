@@ -22,7 +22,8 @@ Copy to `docs/modules/mNN_<name>/handoff.md`. A handoff tells a new session, in 
 
 | What | Path | Authoritative copy |
 |---|---|---|
-| e.g. stage 2 outputs | `{results}/mNN_<name>/<run_id>/` | server results tier |
+| e.g. stage 2 summary | `results/mNN_<name>/<run_id>/` | this repository |
+| e.g. stage 2 alignments over 50 MB | `{results}/mNN_<name>/<run_id>/` | server results tier |
 
 ## Retired, don't retry
 

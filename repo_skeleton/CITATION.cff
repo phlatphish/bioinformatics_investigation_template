@@ -1,0 +1,6 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "__NAME__"
+type: software
+authors:
+  - name: "TODO(customize): authors, as family-names and given-names entries; add a DOI when there is one"

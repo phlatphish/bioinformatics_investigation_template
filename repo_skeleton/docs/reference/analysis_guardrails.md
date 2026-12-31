@@ -32,8 +32,8 @@ Checksums and validation before use detect post-publication changes. They are no
 - **Exact thresholds.** Apply published thresholds to unrounded values.
 - **Evidence counted once.** One observation counts once, even with several labels. Keep observation counts and label counts distinct.
 - **Raw kept beside derived.** Keep unmodified tool output next to derived tables, so any label can be traced to its evidence.
-- **Provenance.** Record the commit of the scientific code, tool and database versions, the command and the inputs (`tools/new_run.sh` does most of this).
-- **Identity.** For every downloaded sequence set, check that the organism or sample name matches what was intended. Record the accession, the name and a checksum.
+- **Provenance.** Record the commit of the scientific code, tool and database versions, the command and the inputs (`tools/start_run.sh` records these; you declare the inputs in `inputs.tsv`).
+- **Identity.** For every downloaded sequence set, check that the organism or sample name matches what was intended. Record the accession, checksum and identity check (`tools/register_external.pl`, `docs/reference/data_provenance.tsv`).
 - **Publication.** Build in a staging location, validate, publish without overwriting, record checksums, and revalidate before downstream use (`tools/finish_run.sh`).
 
 ## 3. Review limits

@@ -35,8 +35,8 @@ What depends on it, and which open questions (Q-NNN) it addresses.
 
 | Output | Location | Ledger rows |
 |---|---|---|
-| e.g. summary table | `results/mNN_<name>/` | cNNN |
-| e.g. large alignment set | `{results}/mNN_<name>/<run_id>/` | — |
+| e.g. summary table | `results/mNN_<name>/<run_id>/` | cNNN |
+| e.g. alignment set over 50 MB | `{results}/mNN_<name>/<run_id>/` | — |
 
 ## Phases
 

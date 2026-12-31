@@ -1,0 +1,4 @@
+# Stored byte for byte, so recorded checksums hold in every clone
+runs/** -text
+results/** -text
+docs/reference/checksums/** -text

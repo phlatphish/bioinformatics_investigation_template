@@ -8,7 +8,7 @@
 #
 # Writes one row per file in the repository (excluding .git), then one row per
 # file under each --scan key of config/paths.tsv (location = this host), then
-# the hand-maintained rows in docs/reference/external_locations.tsv.
+# the rows of docs/reference/external_locations.tsv.
 #
 # --no-sha leaves sha256 empty for scanned files (repository files are always
 # checksummed); use it for very large data, and rely on md5sums.txt and
@@ -26,13 +26,16 @@ use Digest::SHA;
 use Getopt::Long;
 use POSIX qw(strftime);
 use Sys::Hostname;
+use FindBin;
+use lib "$FindBin::Bin/../scripts/lib";
+use Paths qw(load_paths);
 
 my $out      = 'docs/reference/data_inventory.tsv';
 my $external = 'docs/reference/external_locations.tsv';
-my $paths    = 'config/paths.tsv';
 my (@scan, $nosha);
 GetOptions('scan=s' => \@scan, 'no-sha' => \$nosha) or exit 2;
-my @cols = qw(path location kind bytes sha256 lfs_pointer authoritative notes);
+my @cols = qw(path location kind bytes sha256 lfs_pointer authoritative notes
+              accession regenerate_by);
 
 die "Run from the repository root (docs/reference/ not found)\n" unless -d 'docs/reference';
 
@@ -46,6 +49,7 @@ sub kind_of {
     return 'env'       if $p =~ m{^envs/};
     return 'test'      if $p =~ m{^tests/};
     return 'result'    if $p =~ m{^results/};
+    return 'run'       if $p =~ m{^runs/};
     return 'script'    if $p =~ m{\.(pl|pm|sh|R|py|smk|nf)$} || $p =~ m{^(scripts|tools|workflow)/};
     return 'other';
 }
@@ -67,7 +71,7 @@ sub file_row {
     } elsif ($want_sha) {
         $sha = Digest::SHA->new(256)->addfile($p, 'b')->hexdigest;
     }
-    return join("\t", $p, $loc, $kind, $bytes, $sha, $lfs, 'yes', '');
+    return join("\t", $p, $loc, $kind, $bytes, $sha, $lfs, 'yes', '', '', '');
 }
 
 # repository files
@@ -76,7 +80,7 @@ find({ no_chdir => 1, wanted => sub {
     if (-d $_ && m{^\./\.git$}) { $File::Find::prune = 1; return }
     return unless -f $_;
     (my $p = $_) =~ s{^\./}{};
-    return if $p eq $out || $p =~ /\.tmp\.\d+$/;
+    return if $p eq $out || $p =~ /\.tmp\.\d+$/ || $p eq 'config/paths.local.tsv';
     push @files, $p;
 }}, '.');
 @files = sort @files;
@@ -84,15 +88,8 @@ find({ no_chdir => 1, wanted => sub {
 # paths table for --scan
 my %PATH;
 if (@scan) {
-    open my $pf, '<', $paths or die "Cannot read $paths: $!\n";
-    while (my $l = <$pf>) {
-        $l =~ s/\r?\n\z//;
-        next if $l =~ /^\s*(#|$)/ || $l =~ /^key\t/;
-        my ($k, $v) = split /\t/, $l, -1;
-        $PATH{$k} = $v;
-    }
-    close $pf;
-    for my $k (@scan) { die "--scan $k: key not in $paths\n" unless defined $PATH{$k} }
+    %PATH = %{ load_paths() };
+    for my $k (@scan) { die "--scan $k: key not in config/paths.tsv\n" unless defined $PATH{$k} }
 }
 
 my $tmp = "$out.tmp.$$";

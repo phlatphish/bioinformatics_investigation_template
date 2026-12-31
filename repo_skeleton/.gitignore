@@ -3,3 +3,11 @@
 .RData
 __pycache__/
 .snakemake/
+
+# this machine's path overrides
+/config/paths.local.tsv
+
+# run records and evidence are kept even if a personal ignore file excludes e.g. *.log
+!/runs/**
+!/results/**
+.staging_*

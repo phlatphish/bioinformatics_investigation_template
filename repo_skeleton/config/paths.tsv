@@ -1,0 +1,11 @@
+key	path
+investigation	..
+repo	.
+raw	../data/raw
+external	../data/external
+work	../work
+results	../results
+scratch	../scratch
+shared_databases	../../shared/databases
+shared_references	../../shared/references
+shared_envs	../../shared/envs

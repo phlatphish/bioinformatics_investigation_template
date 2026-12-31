@@ -1,6 +1,6 @@
 # Self-contained projects: template revision (contract)
 
-Status: APPROVED 2026-12-30 by the repository owner. No phase has started; T1 is next.
+Status: APPROVED 2026-12-30 by the repository owner. T1 approved 2026-12-30 (`standalone_design.md`); T2 built, awaiting review.
 Repository: `phlatphish/bioinformatics_investigation_template`, currently at e4e1fed. It is public, so this contract contains no results or private details from any project.
 
 ## Question

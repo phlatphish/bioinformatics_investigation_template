@@ -11,7 +11,8 @@
 #   --log PATH          per-row log, overwritten each run
 #                       (default docs/state/claims_check.log)
 #   --paths PATH        key-to-path table for {key}/... evidence paths
-#                       (default config/paths.tsv)
+#                       (default $INVESTIGATION_PATHS, or config/paths.tsv
+#                       with config/paths.local.tsv overriding it)
 #   --update            for PASS rows: set status=verified (external_only rows
 #                       keep their status), checked_on=today, and record
 #                       evidence_sha256 where it was empty
@@ -40,10 +41,13 @@ use warnings;
 use Getopt::Long;
 use Digest::SHA;
 use POSIX qw(strftime);
+use FindBin;
+use lib "$FindBin::Bin/../scripts/lib";
+use Paths qw(load_paths paths_files);
 
 my $ledger = 'docs/state/claims_ledger.tsv';
 my $log    = 'docs/state/claims_check.log';
-my $paths  = 'config/paths.tsv';
+my $paths;
 my ($update, $accept_changed) = (0, 0);
 GetOptions('ledger=s' => \$ledger, 'log=s' => \$log, 'paths=s' => \$paths,
            'update' => \$update, 'accept-changed' => \$accept_changed)
@@ -57,17 +61,9 @@ my %IDX; @IDX{@COLS} = (0 .. $#COLS);
 my $today = strftime('%Y-%m-%d', localtime);
 
 # ---- read paths table (optional) ----------------------------------------
-my %PATH;
-if (-f $paths) {
-    open my $pf, '<', $paths or die "Cannot read $paths: $!\n";
-    while (my $l = <$pf>) {
-        $l =~ s/\r?\n\z//;
-        next if $l =~ /^\s*(#|$)/ || $l =~ /^key\t/;
-        my ($k, $v) = split /\t/, $l, -1;
-        $PATH{$k} = $v if defined $v && $k ne '';
-    }
-    close $pf;
-}
+my @tables = defined $paths ? grep { -e $_ } $paths : paths_files();
+my %PATH = @tables ? %{ load_paths(@tables) } : ();
+$paths //= 'config/paths.tsv';
 
 # ---- read ledger --------------------------------------------------------
 open my $lf, '<', $ledger or die "Cannot read $ledger: $!\n";
