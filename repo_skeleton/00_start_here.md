@@ -1,7 +1,7 @@
 # Start here
 
 __NAME__: TODO(customize): one sentence on the investigation and its intended outcome, e.g. a publication.
-Investigation root: `__ROOT__/__NAME__`. Created __DATE__ from the bioinformatics investigation template.
+Large data sit beside this repository, in the folders given by `config/paths.tsv`. Created __DATE__ from the bioinformatics investigation template.
 
 ## Read at the start of every session, in this order
 
@@ -19,6 +19,10 @@ Then follow `docs/reference/session_protocol.md` for opening, working and closin
 - **Numbers:** quote only verified rows of `docs/state/claims_ledger.tsv`. Check with `perl tools/check_claims.pl`.
 - **Gaps:** if the record doesn't answer a question, say so. Don't fill it from memory.
 
+## Operating model
+
+TODO(customize): who runs analyses and on which machine, who approves phases and decisions, and what an assistant may do.
+
 ## Look up as needed
 
 | File | Holds |
@@ -30,7 +34,9 @@ Then follow `docs/reference/session_protocol.md` for opening, working and closin
 | `docs/state/open_questions.md` | Open questions, Q-001 onwards, each tied to a module |
 | `docs/state/known_pitfalls.md` | Technical traps that have already cost time |
 | `docs/reference/data_inventory.tsv` | Every repository file with checksum, plus external data |
-| `docs/reference/external_locations.tsv` | Data held outside the repository, and the authoritative copy |
+| `docs/reference/external_locations.tsv` | Data held outside the repository: size, checksum, location, accession or how to regenerate |
+| `docs/reference/data_provenance.tsv` | How each primary file was made, step by step from the sample |
+| `docs/reference/standalone_rules.md` | What a clone must be able to account for, and how to fix a failure |
 | `docs/reference/session_index.md` | Past sessions |
 
 ## Where things live
@@ -38,10 +44,11 @@ Then follow `docs/reference/session_protocol.md` for opening, working and closin
 | Folder | Contents |
 |---|---|
 | `docs/modules/` | One folder per module: contract and handoff |
-| `config/` | `paths.tsv`, specs, manifests |
+| `config/` | `paths.tsv`, specs |
 | `scripts/<module>/` | Analysis code, one folder per module |
-| `tools/` | Record tools: claims checker, inventory, run helpers |
-| `results/<module>/` | Small result tables the ledger cites |
+| `tools/` | Record tools: claims and standalone checks, inventory, run helpers |
+| `runs/<module>/<run_id>/` | Record of every finished run: command, inputs, environment, log, output checksums |
+| `results/<module>/<run_id>/` | Evidence files the ledger cites, up to 50 MB each |
 | `../data`, `../work`, `../results` | Large data outside git (see `docs/reference/layout.md`) |
 
 ## Working conventions

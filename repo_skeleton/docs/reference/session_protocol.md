@@ -13,7 +13,8 @@ How every working session opens, works and closes, whether you work alone or wit
 
 - **Scope.** Work only within the approved phase. Stop at approval gates and red flags (guardrails sections 4 and 5).
 - **Numbers.** Quote only verified ledger rows. A new value enters the ledger before it is used in notes, a manuscript or a grant.
-- **Runs.** Start with `tools/new_run.sh`; finish with `tools/finish_run.sh` (`docs/reference/layout.md`).
+- **Runs.** `tools/new_run.sh`, then edit `cmd.sh` and `inputs.tsv`, then `tools/start_run.sh`, then `tools/finish_run.sh` (`docs/reference/layout.md`). Commit code before launching, and the run's record after finishing.
+- **Pull requests.** Merge with a merge commit. Squash and rebase merges discard the commits that runs recorded.
 - **Record as you go.** Add each decision, dead end, retraction and open question to `docs/state/` when it happens. A session can be cut off at any point.
 - **Save often.** Commit after each completed unit of work, not only at close.
 - **After a break or a resumed session.** Reread the module handoff and `docs/state/current_status.md` before acting. A summary of earlier work is a lead to check, not evidence.
@@ -29,7 +30,9 @@ Close when the session ends or pauses, or when a phase completes.
 3. **Close record.** Write `docs/sessions/YYYY-MM-DD_<topic>.md` in the format below.
 4. **Index.** Add a row to `docs/reference/session_index.md`.
 5. **Checks.** `perl tools/check_claims.pl`, `prove tools/test_check_claims.t`, `perl tools/make_data_inventory.pl`.
-6. **Save.** Commit and push; report the commit hash. If the record is mirrored elsewhere, mirror it and confirm with `cmp`.
+6. **Save.** Commit.
+7. **Standalone.** `perl tools/check_standalone.pl`. Fix and commit anything marked FAIL (`docs/reference/standalone_rules.md`); report the WARN lines.
+8. **Push.** Push, and report the commit hash. If the record is mirrored elsewhere, mirror it and confirm with `cmp`.
 
 ## Close record format
 

@@ -16,5 +16,5 @@ Who decided:
 
 ### D-002 Adopt the directory layout
 - Date: __DATE__. Who decided: user. Source: setup
-- Decision: Code and record in `repo/`; large data in `data/`, `work/`, `results/` and `scratch/` outside git; shared databases and references in `__ROOT__/shared/`. Rules in `docs/reference/layout.md`.
-- Reason: Separates what git tracks from what must be backed up, regenerated or discarded, and keeps cited paths stable.
+- Decision: Code and record in `repo/`; run records in `repo/runs/` and evidence up to 50 MB per file in `repo/results/`; larger data in `data/`, `work/`, `results/` and `scratch/` outside git; shared databases and references in `shared/` beside the investigation. Rules in `docs/reference/layout.md`.
+- Reason: Separates what git tracks from what must be backed up, regenerated or discarded, and keeps cited paths stable. A clone is enough to understand the investigation, check its claims and continue it (`tools/check_standalone.pl`).

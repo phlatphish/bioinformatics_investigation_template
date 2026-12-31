@@ -12,8 +12,8 @@
 | claim | The claim in words |
 | stage | Pipeline stage the value comes from |
 | denominator | What it is a count or fraction of |
-| evidence_path | File holding the value: repository-relative, absolute, or `{key}/...` resolved by `config/paths.tsv` |
-| evidence_sha256 | Filled by `--update`; a later change gives CHANGED |
+| evidence_path | File holding the value. Normally `results/<module>/<run_id>/<file>` in this repository; for a file over 50 MB, `{results}/...` with a row in `external_locations.tsv` and status `external_only`. An absolute path fails the standalone check |
+| evidence_sha256 | Filled by `--update`; a later change gives CHANGED. The standalone check needs it filled |
 | locator | Where in the file (below) |
 | expected | The value as quoted |
 | depends_on | For interpretations: comma-separated claim IDs |

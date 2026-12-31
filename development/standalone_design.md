@@ -1,6 +1,6 @@
 # Self-contained projects: design note (phase T1)
 
-Status: DRAFT, awaiting approval. Nothing here is built or tested.
+Status: APPROVED 2026-12-30 by the repository owner, with the recommended option for all four decisions.
 Contract: `development/standalone_contract.md`. Template read at 898c995.
 
 ## Principle
@@ -152,6 +152,15 @@ The design needs these, and the contract does not name them:
 | 3 | Does a claim whose evidence is over 50 MB pass? | Yes, with a warning, if the file is registered | No. Every claim is then checkable from a clone, but each needs a small summary table |
 | 4 | Are the three additions above accepted? | Yes | Name any to drop; the rules that depend on it would be redrafted |
 
+## Settled while building (T2)
+
+- **Refusals happen before launch where possible.** `start_run.sh` applies the input, script, environment and machine-path rules (R1, R5, R6, G4), so most failures show before any computing.
+- **Files listed with `--external` must be over 50 MB.** Smaller ones are refused, which keeps rule C3 consistent.
+- **Outside copies carry no `provenance.tsv` beside them.** The record is in `runs/`, and the row in `external_locations.tsv` names it.
+- **A fault in the earlier `finish_run.sh` is fixed.** It listed its own temporary file, `outputs.sha256.tmp`, in `outputs.sha256`. A full `sha256sum -c` on such a run reports that one file missing; the other checksums are sound.
+- **A shared helper, `tools/size_limit.sh`,** holds the 50 MB limit for the two shell tools.
+- **Older projects** need the tools brought in together, because they depend on each other.
+
 ## Next
 
-On approval, T2 builds this on a branch and runs the contract's three success checks.
+T3: a throwaway project on the user's own server, with one small run, then the standalone check in a clone.
