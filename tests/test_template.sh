@@ -67,8 +67,10 @@ check "record in the repository" bash -c "cd '$rec' && ls cmd.sh inputs.tsv outp
 check "promoted files in the repository" test -f "$dest/counts.tsv" -a -f "$dest/sub/b.txt"
 check "large file outside only" test -f "$out/sub/big.bin" -a ! -e "$dest/sub/big.bin"
 check "large file registered" grep -q "^{results}/m01_qc/20261101_read_counts/sub/big.bin	.*	50000001	" docs/reference/external_locations.tsv
-check "folders follow the umask" bash -c "[ \$(stat -c %a '$rec') = \$(stat -c %a '$repo/docs') ] && [ \$(stat -c %a '$dest/sub') = \$(stat -c %a '$repo/docs') ]"
-check "outside folder readable, not writable" bash -c "[ \$(stat -c %a '$out') = \$(printf '%o' \$(( 0555 & ~\$(umask) ))) ]"
+# expected modes come from new folders made here, so umask and setgid are allowed for
+mkdir "$tmp/plain" "$tmp/protected"; chmod a-w "$tmp/protected"
+check "folders follow the umask" bash -c "[ \$(stat -c %a '$rec') = \$(stat -c %a '$tmp/plain') ] && [ \$(stat -c %a '$dest/sub') = \$(stat -c %a '$tmp/plain') ]"
+check "outside folder readable, not writable" bash -c "[ \$(stat -c %a '$out') = \$(stat -c %a '$tmp/protected') ]"
 check "no staging left" bash -c "! find '$repo' '$inv/results' -name '.staging_*' | grep -q ."
 check "promoting again is harmless" tools/promote_run.sh "$run_dir" counts.tsv
 echo changed >> "$dest/counts.tsv"
