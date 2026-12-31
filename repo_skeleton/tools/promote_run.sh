@@ -11,14 +11,15 @@
 # A file over 50 MB listed without --external stops the tool before it changes
 # anything. Can be repeated to add files. Never replaces a file: one already in
 # place is left alone if identical, and refused if different.
-# Copies are checked, and follow the umask. Outside copies are write-protected.
+# Copies are checked, and get the permissions of any new file in that folder
+# (umask or default ACL). Outside copies are write-protected.
 # Commits nothing. Exit 2: bad arguments or run; 1: refused.
 set -euo pipefail
 tools=$(cd "$(dirname "$0")" && pwd -P)
 source "$tools/paths_lookup.sh"
 source "$tools/size_limit.sh"
 
-usage() { sed -n '2,16p' "$0" >&2; exit 2; }
+usage() { sed -n '2,17p' "$0" >&2; exit 2; }
 run_arg=""; files=(); external=()
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -54,10 +55,10 @@ tmp=""; trap '[[ -z $tmp ]] || rm -f "$tmp"' EXIT
 copy_one() {    # file, destination
     [[ ! -e $2 ]] || { echo "already in place: $2"; return 0; }
     mkdir -p "$(dirname "$2")"
-    tmp=$(mktemp "$(dirname "$2")/.staging_XXXXXX")
-    cp --preserve=timestamps -- "$run_dir/$1" "$tmp"
+    tmp="$(dirname "$2")/.staging_$$"
+    cat "$run_dir/$1" > "$tmp"
+    touch -r "$run_dir/$1" "$tmp"
     [[ $(sha "$tmp") == "$(sum_of "$1")" ]] || { echo "checksum mismatch after copy: $1" >&2; exit 1; }
-    chmod =rw "$tmp"
     mv -T "$tmp" "$2"; tmp=""
     echo "promoted: $2"
 }

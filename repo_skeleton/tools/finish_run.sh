@@ -69,26 +69,26 @@ else
     ( cd "$run_dir" && find . -type f ! -path ./outputs.sha256 ! -path ./outputs.sha256.tmp -printf '%P\0' \
         | sort -z | xargs -0 -r sha256sum ) > "$sums"
     [[ -s $sums ]] || { echo "run has no files" >&2; exit 1; }
-    cp "$sums" "$run_dir/outputs.sha256.tmp"
-    chmod =rw "$run_dir/outputs.sha256.tmp"
+    cat "$sums" > "$run_dir/outputs.sha256.tmp"
     mv "$run_dir/outputs.sha256.tmp" "$run_dir/outputs.sha256"
 fi
 chmod -R a-w "$run_dir"
 echo "finished and write-protected: $run_dir ($(wc -l < "$run_dir/outputs.sha256") files)"
 
-# the record: staged, then renamed into place
+# the record: staged, then renamed into place. mkdir and cat, not mktemp and cp,
+# so that permissions are those of any new file there (umask or default ACL)
 mkdir -p "$(dirname "$record")"
-stage=$(mktemp -d "$(dirname "$record")/.staging_${run_id}_XXXXXX")
+stage="$(dirname "$record")/.staging_${run_id}_$$"
+mkdir "$stage"
 trap 'rm -rf "${sums:-}" "$stage"' EXIT
 for f in cmd.sh provenance.tsv inputs.tsv tool_versions.tsv run.log outputs.sha256 env.yml "$run_dir"/env_*.yml; do
     f=${f#"$run_dir/"}
     [[ -f $run_dir/$f ]] || continue
     if is_external "$f"; then continue; fi
-    cp --preserve=timestamps -- "$run_dir/$f" "$stage/$f"
+    cat "$run_dir/$f" > "$stage/$f"
+    touch -r "$run_dir/$f" "$stage/$f"
     cmp -s "$run_dir/$f" "$stage/$f" || { echo "copy differs: $f" >&2; exit 1; }
-    chmod =rw "$stage/$f"
 done
-chmod =rwx "$stage"
 mv -T "$stage" "$record"
 echo "record: runs/$module/$run_id/"
 [[ $(field exit_status) == 0 ]] || echo "note: exit status $(field exit_status); claims cannot cite this run" >&2
